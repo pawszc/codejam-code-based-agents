@@ -1,0 +1,22 @@
+applications:
+  - name: investigator-hitl-cb-agents-005
+    memory: 512M
+    disk_quota: 2048M
+    # Paused tasks live in the InMemoryTaskStore of this one instance.
+    instances: 1
+    buildpacks:
+      - python_buildpack
+    command: python -m uvicorn hitl_server:app --host 0.0.0.0 --port $PORT --workers 1
+    health-check-type: http
+    health-check-http-endpoint: /health
+    timeout: 180
+    services:
+      # Supplies the AI Core credentials; only used when HITL_QUICK_MODE is false.
+      - generative-ai-hub
+    env:
+      # Quick mode: the approval round trip works without running the real graph.
+      HITL_QUICK_MODE: "true"
+      LITELLM_PROVIDER: sap
+      AICORE_RESOURCE_GROUP: ai-agents-codejam
+      RPT1_DEPLOYMENT_URL: https://api.ai.prod.eu-central-1.aws.ml.hana.ondemand.com/v2/inference/deployments/d67ab78ae72fd41d/predict
+      BP_PYTHON_VERSION: "3.13.11"

@@ -1,0 +1,23 @@
+description: >-
+  Investigates the museum art theft with human approval. Use it when the user asks
+  to investigate the art theft, the stolen paintings or the suspects Sophie Dubois,
+  Marcus Chen or Viktor Petrov. Also use it for the user's follow-up answers while an
+  investigation is waiting for a decision: "yes", "no", "all", "cancel", or a reply
+  that only lists suspect names.
+
+target:
+  type: function
+  name: hitl_investigate_function
+  # Feed the IDs remembered from the previous turn into the function.
+  parameters:
+    - name: contextId
+      value: $capability_context.contextId
+    - name: a2aTaskId
+      value: $capability_context.a2aTaskId
+
+# Store what the function returns, so the next turn can resume the same task.
+capability_context:
+  - name: contextId
+    value: $target_result.contextId
+  - name: a2aTaskId
+    value: $target_result.a2aTaskId

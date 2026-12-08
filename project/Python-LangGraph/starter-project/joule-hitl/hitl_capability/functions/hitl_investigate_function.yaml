@@ -1,0 +1,79 @@
+# Runs on every turn of the dialog. On the first turn both IDs are empty;
+# on follow-up turns the scenario fills them from the capability context.
+# The task id parameter is deliberately NOT called `taskId` - see capability_context.yaml.
+parameters:
+  - name: contextId
+    optional: true
+  - name: a2aTaskId
+    optional: true
+
+action_groups:
+  # 1. Call the agent and remember the IDs. contextId alone continues the
+  #    conversation; contextId + task id resumes the paused task. On the first
+  #    turn both are empty -> no body.
+  - actions:
+      - type: status-update
+        message: <? "Contacting the investigator..." ?>
+      - type: agent-request
+        agent_type: remote
+        system_alias: INVESTIGATOR_HITL_AGENT
+        body: >
+          <? (contextId == null || contextId.isEmpty())
+             ? null
+             : (a2aTaskId == null || a2aTaskId.isEmpty())
+               ? '{ "contextId": "' + contextId + '" }'
+               : '{ "contextId": "' + contextId + '", "taskId": "' + a2aTaskId + '" }' ?>
+        result_variable: agentResponse
+      # The context lives for the whole conversation - always remember it.
+      # The task is remembered only while it waits for the human (input-required);
+      # completed/canceled tasks are terminal and must not be resumed, so the
+      # variable is cleared for every other state. The value is quoted because
+      # an unquoted SpEL ternary contains ": " and is not valid YAML.
+      - type: set-variables
+        variables:
+          - name: contextId
+            value: <? agentResponse.body.contextId ?>
+          - name: a2aTaskId
+            value: "<? agentResponse.body?.status?.state == 'input-required' ? agentResponse.body.id : '' ?>"
+
+  # 2a. The agent paused and asks the human a question -> show it.
+  - condition: agentResponse.body?.status?.state == 'input-required'
+    actions:
+      - type: message
+        message:
+          type: text
+          markdown: true
+          content: "<? agentResponse.body.status.message.parts[0].text ?>"
+
+  # 2b. The agent finished -> show the investigation report.
+  - condition: agentResponse.body?.status?.state == 'completed'
+    actions:
+      - type: message
+        message:
+          type: text
+          markdown: true
+          content: "<? agentResponse.body.artifacts[0].parts[0].text ?>"
+
+  # 2c. The human said no -> show the cancellation notice.
+  - condition: agentResponse.body?.status?.state == 'canceled'
+    actions:
+      - type: message
+        message:
+          type: text
+          markdown: true
+          content: "<? agentResponse.body.status.message.parts[0].text ?>"
+
+  # 2d. No task status at all (e.g. the agent answered with a JSON-RPC error)
+  #     -> show the raw body so the problem is visible.
+  - condition: agentResponse.body?.status == null
+    actions:
+      - type: message
+        message:
+          type: text
+          markdown: true
+          content: "The agent returned an unexpected response:\n\n`<? agentResponse.body ?>`"
+
+# 3. Hand the IDs back to the scenario, which stores them in the capability context.
+result:
+  contextId: "<? contextId ?>"
+  a2aTaskId: "<? a2aTaskId ?>"

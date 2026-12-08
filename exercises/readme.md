@@ -43,6 +43,7 @@ Now that you understand the use case, choose your track and start the first exer
 - [Exercise 08 - Deploy your agent to Cloud Foundry with A2A](./Python-LangGraph/08-deploy-agent-to-cf.md)
 - [Exercise 09 - Integrate your agent into SAP Joule](./Python-LangGraph/09-integrate-agent-into-joule.md)
 - [Exercise 10 - Secure the agent with XSUAA](./Python-LangGraph/10-secure-the-agent.md)
+- [Exercise 11 - Add human-in-the-loop to your Joule agent](./Python-LangGraph/11-human-in-the-loop-in-joule.md)
 
 ### JavaScript (LangGraph + SAP Cloud SDK for AI)
 

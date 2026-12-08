@@ -1,0 +1,23 @@
+applications:
+  - name: investigator-graph-cb-agents-005
+    memory: 1024M
+    disk_quota: 2048M
+    instances: 1
+    buildpacks:
+      - python_buildpack
+    # Without this line staging fails with "Start command not specified":
+    # the Python buildpack does not guess how to launch an ASGI app.
+    command: python -m uvicorn server:app --host 0.0.0.0 --port $PORT --workers 1
+    health-check-type: http
+    health-check-http-endpoint: /health
+    timeout: 180
+    services:
+      # Supplies the AI Core credentials via VCAP_SERVICES (replaces the cfignored .env).
+      - generative-ai-hub
+      # Provides the XSUAA (OAuth) credentials used to validate incoming JWTs.
+      - investigator-xsuaa-cb-agents-005
+    env:
+      LITELLM_PROVIDER: sap
+      AICORE_RESOURCE_GROUP: ai-agents-codejam
+      RPT1_DEPLOYMENT_URL: https://api.ai.prod.eu-central-1.aws.ml.hana.ondemand.com/v2/inference/deployments/d67ab78ae72fd41d/predict
+      BP_PYTHON_VERSION: "3.13.11"

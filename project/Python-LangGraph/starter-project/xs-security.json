@@ -1,0 +1,9 @@
+{
+  "xsappname": "investigator-graph-cb-agents-005",
+  "tenant-mode": "dedicated",
+  "scopes": [{ "name": "$XSAPPNAME.run", "description": "Run investigation" }],
+  "role-templates": [
+    { "name": "Investigator", "scope-references": ["$XSAPPNAME.run"] }
+  ],
+  "authorities": ["$XSAPPNAME.run"]
+}

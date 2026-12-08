@@ -1,0 +1,12 @@
+schema_version: 3.28.0
+
+metadata:
+  namespace: joule.ext
+  name: hitl_capability
+  version: 1.0.0
+  display_name: HITL_Investigator_Capability
+  description: Human-in-the-loop gate for the art theft investigation agent - asks for suspects and approval before investigating
+
+system_aliases:
+  INVESTIGATOR_HITL_AGENT:
+    destination: INVESTIGATOR_HITL_AGENT_05

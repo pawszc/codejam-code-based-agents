@@ -270,3 +270,5 @@ cf restart "$APP"
 - [cloud-pysec (sap-xssec) on GitHub](https://github.com/SAP/cloud-pysec)
 - [Defining Scopes with xs-security.json](https://help.sap.com/docs/btp/sap-business-technology-platform/application-security-descriptor-configuration-syntax)
 - [OAuth2ClientCredentials Destinations](https://help.sap.com/docs/connectivity/sap-btp-connectivity-cf/http-destinations)
+
+[Next exercise](11-human-in-the-loop-in-joule.md)

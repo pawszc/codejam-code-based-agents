@@ -1,0 +1,8 @@
+# Conversation memory on the Joule side: these variables survive between turns
+# of the dialog, so the A2A contextId and task id can be passed back to the agent.
+# The task id is deliberately NOT called `taskId`: Joule silently drops a context
+# variable of that name between turns (it arrives empty on the next turn), while
+# `a2aTaskId` is carried over as expected.
+variables:
+  - name: contextId
+  - name: a2aTaskId
